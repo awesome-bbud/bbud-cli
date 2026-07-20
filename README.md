@@ -1,29 +1,36 @@
-# bbud-cli
+# @bbud/cli
 
-> **GitHub About:** Terminal companion for `bbud.dev` — wallet login, bounty listing, submission, claim, and Neural Profile from your shell.
+Terminal companion for **bbud.dev — Web3 Venture OS**.
 
-## What this repo is
+> Status: **v0.1.0 scaffold** — command surface is wired via commander, network/RPC calls are stubbed. Not yet published to npm.
 
-`@bbud/cli` is the official command-line client for the BBUD ecosystem. It lets developers stay in their IDE and terminal while every action (login, bounty claim, submission, profile read) is routed through the same wallet-native, on-chain-anchored stack as `bbud.dev`.
-
-> **Status:** `v0.1.x` scaffold — `login` is functional against the devnet Supabase project; `bounties`, `submit`, `claim`, and `profile` are wired as commands and land in lockstep with the Bounty Escrow rollout.
-
-## Install
+## Install (local dev)
 
 ```bash
-npm install -g @bbud/cli
+cd docs/cortexdev/bbud-cli
+npm install
+npm run build
+npm link          # exposes `bbud` on your PATH
+```
+
+Or run without building:
+
+```bash
+npm run dev -- status
 ```
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `bbud login` | Wallet SSO via `verify-wallet-signature` (challenge → sign → session) |
+| `bbud login` | Wallet SSO via `verify-wallet-signature` |
 | `bbud status` | Neural Node level, trust score, pending rewards |
 | `bbud bounties` | List active bounties (`--difficulty`, `--min-reward`, `--tag`) |
 | `bbud submit` | Link a PR to a bounty (`--pr <url> --bounty <id>`) |
-| `bbud claim` | Trigger the Anchor escrow payout (`--bounty <id>`) |
+| `bbud claim` | Trigger Anchor escrow payout (`--bounty <id>`) |
 | `bbud profile` | Contribution history and Soulbound badges |
+
+Full spec: [`../CLI.md`](../CLI.md). Internal architecture: [`../CLI-ARCHITECTURE.md`](../CLI-ARCHITECTURE.md).
 
 ## Config
 
@@ -34,22 +41,36 @@ Session and endpoints live in `~/.bbud/config.json`:
   "wallet": null,
   "session_token": null,
   "session_expires": null,
-  "rpc_url": "https://api.devnet.solana.com",
+  "rpc_url": "https://api.mainnet-beta.solana.com",
   "portal_url": "https://bbud.dev",
   "api_url": "https://api.bbud.eu"
 }
 ```
 
-## Genesis Wave 1
+## Layout
 
-The first 50 contributors who log in **and** land a merged PR, an accepted bounty submission, or an accepted doc patch mint a **Genesis Soulbound Badge** with a public ordinal (`#1`–`#50`). Cap and eligibility are locked once the Genesis window opens. Full spec: `GENESIS_WAVE_AND_REPUTATION.md`.
+```
+bbud-cli/
+├── package.json
+├── tsconfig.json
+├── README.md
+└── src/
+    ├── index.ts        # commander entrypoint
+    ├── config.ts       # ~/.bbud/config.json loader / writer
+    └── commands/
+        ├── login.ts
+        ├── status.ts
+        ├── bounties.ts
+        ├── submit.ts
+        ├── claim.ts
+        └── profile.ts
+```
 
-## Related repos
+## Distribution (planned)
 
-- `bbud-sdk` — TypeScript client the CLI is built on
-- `examples` — runnable integration snippets
-- `resources` — API docs, brand assets, whitepapers
-
-## License
-
-MIT. Trademarks and brand assets remain © BrainyBuddies.
+| Channel | Package |
+|---------|---------|
+| npm | `@bbud/cli` |
+| Homebrew | `brew install bbud` |
+| Binary | `bbud.dev/install.sh` |
+| Docker | `ghcr.io/bbud/cli` |
